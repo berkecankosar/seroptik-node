@@ -1,0 +1,8 @@
+opencv-python-headless>=4.9.0
+numpy>=1.26.0
+onnxruntime>=1.18.0
+# Raspberry Pi 5 donanım paketleri (yalnızca Pi OS üzerinde aktif edin):
+# picamera2
+# gpiozero
+# adafruit-circuitpython-sht31d
+# adafruit-circuitpython-mlx90614
