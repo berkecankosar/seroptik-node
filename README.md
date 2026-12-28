@@ -1,6 +1,6 @@
 # SerOptik — Akıllı Zararlı Tespit ve Tarımsal İzleme Düğümü
 
-**SerOptik**, örtü altı tarımda (seralarda) **beyaz sinek**, **kırmızı örümcek**, **thrips** ve **kanatlı yaprak biti** gibi mikro ölçekli zararlıları erken evrede tespit etmek ve sera mikroklimasını eş zamanlı izlemek amacıyla geliştirilmiş, güneş enerjili ve açık kaynaklı bir saha düğümüdür.
+**SerOptik**, örtü altı tarımda (seralarda) **beyaz sinek**, **thrips** ve **kanatlı yaprak biti** gibi mikro ölçekli zararlıları erken evrede tespit etmek ve sera mikroklimasını eş zamanlı izlemek amacıyla geliştirilmiş, güneş enerjili ve açık kaynaklı bir saha düğümüdür.
 
 > **Geliştirici Ekip:** Ankara Üniversitesi — Tarım Makineleri ve Teknolojileri Mühendisliği  
 > **Üyeler:** Berkecan Koşar, Helin Özalp, Beyza Kartal  
