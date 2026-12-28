@@ -18,6 +18,14 @@
 
 ---
 
+## Konsept Mekanik Tasarım (Temsili Görsel)
+
+![SerOptik Konsept Mekanik Tasarım - Temsili Görsel](docs/seroptik-konsept.jpg)
+
+> *Not: Yukarıdaki şema, sistemin mekanik yerleşimini ve donanım mimarisini göstermek amacıyla hazırlanmış **temsili konsept görseldir**.*
+
+---
+
 ## Donanım Özeti
 
 | Bileşen | Model / Özellik | Görev |
