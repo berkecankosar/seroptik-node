@@ -1,58 +1,59 @@
 """
-SerOptik - Sony IMX378 Kamera Çekim ve GPIO LED Kontrol Modülü
-Fotoğrafların üzerine yazılmasını önlemek için ISO tarih-saat damgalı adlandırma kullanır.
+SerOptik - Görüntü Yakalama Modülü
+Donanım: Raspberry Pi 5 + Raspberry Pi Kamera Modülü 3 (Sony IMX708, 12 MP)
+Özellikler: Faz algılamalı otomatik odaklama (PDAF), HDR desteği ve tarih-saat damgalı kayıt.
 """
 
 from datetime import datetime
 from pathlib import Path
 import time
 
-LED_GPIO_PIN = 17
+try:
+    from picamera2 import Picamera2
+    from libcamera import controls
+except ImportError:
+    Picamera2 = None
+    controls = None
 
 
-def set_led(state: bool, simulate: bool = False) -> None:
-    """5V gün ışığı LED aydınlatmayı GPIO üzerinden açar/kapatır."""
-    if simulate:
-        print(f"[SIM] LED -> {'AÇIK' if state else 'KAPALI'}")
-        return
-    try:
-        from gpiozero import OutputDevice
-        led = OutputDevice(LED_GPIO_PIN)
-        led.on() if state else led.off()
-    except ImportError:
-        print("[UYARI] gpiozero bulunamadı; LED kontrolü atlandı.")
+def capture_trap_image(output_dir: str = "data/captures", enable_hdr: bool = False) -> Path:
+    """
+    Raspberry Pi Kamera Modülü 3 (Sony IMX708) ile otomatik odaklama yaparak
+    tarih-saat damgalı yüksek çözünürlüklü tuzak görüntüsü kaydeder.
+    """
+    save_path = Path(output_dir)
+    save_path.mkdir(parents=True, exist_ok=True)
 
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    image_file = save_path / f"seroptik_{timestamp}.jpg"
 
-def capture_trap_image(output_dir: str = "data/samples", simulate: bool = False) -> Path:
-    """Sarı yapışkan tuzaktan ISO tarih-saat damgalı yüksek çözünürlüklü görüntü alır."""
-    out_path = Path(output_dir)
-    out_path.mkdir(parents=True, exist_ok=True)
+    if Picamera2 is None:
+        raise RuntimeError(
+            "picamera2 kütüphanesi bulunamadı. Raspberry Pi OS üzerinde 'python3-picamera2' paketini kurun."
+        )
 
-    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    image_path = out_path / f"{timestamp}.jpg"
+    picam2 = Picamera2()
+    config = picam2.create_still_configuration(main={"size": (4608, 2592)})
+    picam2.configure(config)
 
-    set_led(True, simulate=simulate)
-    time.sleep(0.5)  # Aydınlatma ve pozlama kararlılığı için bekleme
+    if enable_hdr and controls is not None and hasattr(controls, "HdrModeEnum"):
+        picam2.set_controls({"HdrMode": controls.HdrModeEnum.SingleExposure})
 
-    try:
-        if simulate:
-            image_path.write_text(f"SIMULATED_IMX378_IMAGE_{timestamp}\n", encoding="utf-8")
-            print(f"[SIM] Görüntü kaydedildi: {image_path}")
-        else:
-            from picamera2 import Picamera2
-            picam2 = Picamera2()
-            config = picam2.create_still_configuration(main={"size": (4056, 3040)})
-            picam2.configure(config)
-            picam2.start()
-            time.sleep(1.0)
-            picam2.capture_file(str(image_path))
-            picam2.stop()
-            print(f"[OK] IMX378 görüntüsü kaydedildi: {image_path}")
-    finally:
-        set_led(False, simulate=simulate)
+    picam2.start()
+    time.sleep(1.0)
 
-    return image_path
+    # IMX708 otomatik odaklama (PDAF) döngüsü
+    if controls is not None:
+        picam2.set_controls({"AfMode": controls.AfModeEnum.Auto})
+        picam2.autofocus_cycle()
+
+    picam2.capture_file(str(image_file))
+    picam2.stop()
+    picam2.close()
+
+    return image_file
 
 
 if __name__ == "__main__":
-    capture_trap_image(simulate=True)
+    saved = capture_trap_image()
+    print(f"Görüntü kaydedildi: {saved}")
